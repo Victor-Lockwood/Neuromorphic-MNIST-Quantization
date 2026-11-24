@@ -91,11 +91,12 @@ def train_configuration(train_loader, test_loader, num_steps, hidden_size, num_e
         epoch_recalls.append(train_recall)
         epoch_f1s.append(train_f1)
 
-        print("", end=f"\rEpoch {epoch} avg train loss: {epoch_loss / len(train_loader):.4f}.  Train time: {epoch_time}.  Train accuracy: {train_accuracy:.4f}")
+        print("", end=f"\rEpoch {epoch} avg train loss: {epoch_loss / len(train_loader):.4f}.  Train time: {epoch_time:.4f}.  Train accuracy: {train_accuracy:.4f}")
         total_time += epoch_time
 
     avg_time_epoch = total_time / num_epochs
     print(f"\nAvg epoch time: {avg_time_epoch}")
+    print(f"Total epoch train time: {total_time}")
 
     test_loss = 0
 
@@ -143,6 +144,9 @@ def train_configuration(train_loader, test_loader, num_steps, hidden_size, num_e
         csv_writer.writerow(csv_entry)
 
     print(f"Final test accuracy for hidden size {hidden_size} and num steps {num_steps}: {test_accuracy:.4f}\n")
+    print("-- Additional Statistics (Macro Averages) --")
+    print(f"Final train precision: {epoch_precisions[-1]}\tFinal train recall: {epoch_recalls[-1]}\tFinal train F1: {epoch_f1s[-1]}")
+    print(f"Final test precision: {test_precision}\tFinal test recall: {test_recall}\tFinal test F1: {test_f1}")
 
     if test_accuracy >= .8:
         save_path = f'data/checkpoint-{hidden_size}-{num_steps}.tar'
@@ -152,6 +156,8 @@ def train_configuration(train_loader, test_loader, num_steps, hidden_size, num_e
                         'num_steps': num_steps
                         }, save_path)
         print(f"Model reached at least 80% test accuracy, saving to {save_path}")
+
+    print("------")
 
     if device == "cuda":
         torch.cuda.empty_cache()
