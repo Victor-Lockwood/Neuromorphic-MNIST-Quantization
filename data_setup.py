@@ -35,7 +35,6 @@ def binary_threshold_encoding(x: torch.Tensor, num_steps, std=0.3081, mu=0.1307)
     denormalized_x.masked_fill_(mask, 1)
     denormalized_x.masked_fill_(~mask, 0)
 
-
     spikes = spikegen.rate(denormalized_x.float(), num_steps=num_steps)
 
     return spikes
