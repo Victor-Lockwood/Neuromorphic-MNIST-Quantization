@@ -5,13 +5,14 @@ import snn_model
 import gc
 import time
 import csv
+import numpy as np
+import random
 
 from sklearn.metrics import precision_recall_fscore_support, accuracy_score
 
-def main():
+def main(device):
     csv_path = "data/results.csv"
-    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Using {device}")
+
     train_loader, test_loader = data_setup.setup_mnist()
 
     # Temporal resolution
@@ -95,8 +96,8 @@ def train_configuration(train_loader, test_loader, num_steps, hidden_size, num_e
         total_time += epoch_time
 
     avg_time_epoch = total_time / num_epochs
-    print(f"\nAvg epoch time: {avg_time_epoch}")
-    print(f"Total epoch train time: {total_time}")
+    print(f"\nAvg epoch time: {avg_time_epoch:.4f}")
+    print(f"Total epoch train time: {total_time:.4f}")
 
     test_loss = 0
 
@@ -145,8 +146,8 @@ def train_configuration(train_loader, test_loader, num_steps, hidden_size, num_e
 
     print(f"Final test accuracy for hidden size {hidden_size} and num steps {num_steps}: {test_accuracy:.4f}\n")
     print("-- Additional Statistics (Macro Averages) --")
-    print(f"Final train precision: {epoch_precisions[-1]}\tFinal train recall: {epoch_recalls[-1]}\tFinal train F1: {epoch_f1s[-1]}")
-    print(f"Final test precision: {test_precision}\tFinal test recall: {test_recall}\tFinal test F1: {test_f1}")
+    print(f"Final train precision: {epoch_precisions[-1]:.4f}\tFinal train recall: {epoch_recalls[-1]:.4f}\tFinal train F1: {epoch_f1s[-1]:.4f}")
+    print(f"Final test precision: {test_precision:.4f}\tFinal test recall: {test_recall:.4f}\tFinal test F1: {test_f1:.4f}")
 
     if test_accuracy >= .8:
         save_path = f'data/checkpoint-{hidden_size}-{num_steps}.tar'
@@ -168,5 +169,19 @@ def train_configuration(train_loader, test_loader, num_steps, hidden_size, num_e
 
 
 if __name__ == "__main__":
-    torch.manual_seed(42)
-    main()
+    # NOTE: This code was run on CPU
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"Using {device}")
+
+    seed = 42
+
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+    random.seed(seed)
+
+    if device == "cuda":
+        torch.cuda.manual_seed(seed)
+        torch.backends.cudnn.deterministic = True
+        torch.backends.cudnn.benchmark = False
+
+    main(device)
