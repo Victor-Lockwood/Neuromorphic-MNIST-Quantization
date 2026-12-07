@@ -39,7 +39,7 @@ def main(device):
 
     for step in step_set:
         for hidden in hidden_sizes:
-            # I can probably just reassign the model to a new object every time but I don't want to risk it
+            # I can probably just reassign the model to a new object every time, but I don't want to risk it
             model_mnist_encoded = snn_model.SpikingNeuralNet(28 * 28, hidden, 10)
             train_configuration(train_loader_mnist, test_loader_mnist, step, hidden, num_epochs, device, model_mnist_encoded,
                                 csv_path_mnist_encoded, is_mnist=True, is_encoded=True)

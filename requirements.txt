@@ -4,3 +4,6 @@ numpy
 torchvision
 snntorch
 scikit-learn
+seaborn
+matplotlib
+pandas
